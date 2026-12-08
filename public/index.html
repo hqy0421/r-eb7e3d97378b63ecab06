@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#edece3">
+  <title>StencilGap · 留桥工作台</title>
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/ui/app.js"></script>
+</head>
+<body>
+  <header class="site-head">
+    <div class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+    <div class="wordmark"><strong>StencilGap</strong><span>留桥工作台</span></div>
+    <a class="proof-entry" href="/proofs/index.html">调墨试刷</a>
+    <span id="fileState" class="file-state"></span>
+  </header>
+  <main>
+    <section class="identity">
+      <div>
+        <h1 id="boardTitle">打开工作台</h1>
+        <p id="boardSize">正在加载示例…</p>
+      </div>
+      <label class="sample-label">载入示例
+        <select id="sample">
+          <option value="">选择样板</option>
+          <option value="loose">叶章 · 待留桥</option>
+          <option value="bridged">叶章 · 已留桥</option>
+          <option value="corner">星窗 · 角接触</option>
+        </select>
+      </label>
+    </section>
+
+    <div class="workspace">
+      <section class="workbench" aria-label="格稿编辑区">
+        <div class="panel-head">
+          <div class="views" id="views" role="group" aria-label="工序视图">
+            <button type="button" data-view="design" aria-pressed="true">设计</button>
+            <button type="button" data-view="cut" aria-pressed="false">裁版</button>
+            <button type="button" data-view="proof" aria-pressed="false">试刷</button>
+          </div>
+          <div class="history" role="group" aria-label="笔史">
+            <button id="undo" type="button" disabled>撤销</button>
+            <button id="redo" type="button" disabled>重做</button>
+          </div>
+        </div>
+        <div class="board-bed">
+          <svg id="board" class="board" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 18"
+            tabindex="0" role="application" aria-label="格稿" aria-describedby="boardHint">
+            <defs>
+              <pattern id="grid" width="1" height="1" patternUnits="userSpaceOnUse">
+                <path d="M0 1V0H1" fill="none" stroke="#3b433e" stroke-width=".035" opacity=".26"/>
+              </pattern>
+              <pattern id="hatch" width=".42" height=".42" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+                <rect width=".42" height=".42" fill="#e8bd69"/>
+                <path d="M0 0V.42" stroke="#946622" stroke-width=".10" opacity=".65"/>
+              </pattern>
+            </defs>
+            <rect id="sheet" fill="#fff9e9"/>
+            <path id="rim" fill="#dbdecb" fill-rule="evenodd"/>
+            <path id="ink" fill="#23473a" fill-rule="evenodd"/>
+            <path id="gap" fill="url(#hatch)" fill-rule="evenodd"/>
+            <path id="detached" fill="#d78480" fill-rule="evenodd"/>
+            <rect id="gridLayer" fill="url(#grid)"/>
+            <path id="focusRegion" fill="none" stroke="#a62930" stroke-width=".16"/>
+            <rect id="cursorCell" width="1" height="1" fill="none" stroke="#1d5baf" stroke-width=".13" visibility="hidden"/>
+          </svg>
+        </div>
+        <div class="toolbox">
+          <div id="brushes" class="brushes" role="group" aria-label="画笔">
+            <button type="button" data-tool="ink" aria-pressed="true"><i class="swatch ink"></i>颜料</button>
+            <button type="button" data-tool="paper" aria-pressed="false"><i class="swatch paper"></i>纸</button>
+            <button type="button" data-tool="bridge" aria-pressed="false"><i class="swatch gap"></i>留桥</button>
+            <button type="button" data-tool="release" aria-pressed="false"><i class="swatch release"></i>拆桥</button>
+          </div>
+          <p id="boardHint">滑动连续绘制。键盘用方向键移格、空格落笔。</p>
+        </div>
+      </section>
+
+      <aside class="rail">
+        <section class="inspection" aria-labelledby="inspectionTitle">
+          <h2 id="inspectionTitle">纸版检查</h2>
+          <p id="verdict" class="verdict" aria-live="polite">正在加载…</p>
+          <dl class="metrics">
+            <div><dt>悬空纸片</dt><dd id="islandCount">—</dd></div>
+            <div><dt>实际涂布</dt><dd id="coverage">—</dd></div>
+            <div><dt>留桥缺口</dt><dd id="gapArea">—</dd></div>
+          </dl>
+          <div id="issues" class="issues" aria-label="定位检查问题"></div>
+        </section>
+
+        <section class="handoff" aria-labelledby="handoffTitle">
+          <h2 id="handoffTitle">输出纸样</h2>
+          <div class="outputs">
+            <button type="button" class="primary" id="cutExport" disabled>下载裁版 SVG</button>
+            <button type="button" id="proofExport" disabled>下载试刷 SVG</button>
+          </div>
+          <details class="draft-tools">
+            <summary>稿件设置和备份</summary>
+            <form id="settings">
+              <label>名称 <input id="nameInput" required maxlength="64"></label>
+              <label>每格（mm）<input id="pitchInput" required type="number" min=".25" max="20" step=".01"></label>
+              <button type="submit">应用设置</button>
+            </form>
+            <div class="file-actions">
+              <button type="button" id="newDraft">新建空白稿</button>
+              <button type="button" id="saveDraft">下载 JSON</button>
+              <button type="button" id="openDraft">打开 JSON</button>
+              <input id="fileInput" type="file" accept=".json,application/json" hidden>
+            </div>
+          </details>
+        </section>
+        <p id="notice" class="notice" role="status"></p>
+      </aside>
+    </div>
+  </main>
+</body>
+</html>

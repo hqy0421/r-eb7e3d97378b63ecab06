@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>StencilGap · 调墨试刷</title>
+  <link rel="stylesheet" href="/proofs/proofs.css">
+  <script type="module" src="/proofs/desk.js"></script>
+</head>
+<body>
+  <header class="head">
+    <div class="shell bar">
+      <a href="/">StencilGap</a>
+      <strong>调墨试刷</strong>
+      <a class="end" href="/">回格稿编辑</a>
+    </div>
+  </header>
+  <main class="shell">
+    <p id="status" role="status"></p>
+    <section class="surface" aria-labelledby="source-title">
+      <div class="heading">
+        <h1 id="source-title">打开纸样</h1>
+        <p id="current-board"></p>
+      </div>
+      <div class="sources">
+        <form id="choose-board" class="bar">
+          <label>选一份样板
+            <select name="board">
+              <option value="bridged">叶章 · 已留桥</option>
+              <option value="loose">叶章 · 待留桥</option>
+              <option value="corner">星窗 · 角接触</option>
+            </select>
+          </label>
+          <button>载入</button>
+        </form>
+        <form id="read-board" class="bar">
+          <label>从可编辑稿导入 <input type="file" name="file" accept=".json,application/json" required></label>
+          <button>打开稿件</button>
+        </form>
+      </div>
+      <p class="subtle">试色使用稿件的真实开口，叠墨是屏幕估算。普通裁版仍由格稿工作台发放。</p>
+    </section>
+    <div id="work" hidden>
+      <nav aria-label="试刷视图" id="tabs">
+        <button type="button" data-view="mix">配方与试刷</button>
+        <button type="button" data-view="variation">试色波动</button>
+        <button type="button" data-view="runs">试刷档案</button>
+      </nav>
+
+      <section class="surface pane" id="mix" data-pane>
+        <div class="heading">
+          <h2>同稿试色</h2>
+          <button type="button" id="compare-download">下载面积与配色表</button>
+        </div>
+        <div class="bar" id="common-options">
+          <label class="check"><input id="overlay" type="checkbox">标出留桥和悬空区域</label>
+          <label>查看
+            <select id="proof-mode">
+              <option value="both">两张各自的试刷</option>
+              <option value="side-a">仅左侧试刷</option>
+              <option value="side-b">仅右侧试刷</option>
+            </select>
+          </label>
+        </div>
+        <div class="mix-grid">
+          <div class="recipe-box" id="side-a"></div>
+          <div class="recipe-box" id="side-b"></div>
+        </div>
+        <div id="comparison"></div>
+        <details class="presets">
+          <summary>常用调墨配方</summary>
+          <form class="bar" id="save-preset">
+            <label>选择已应用配方 <select name="side"><option value="left">左侧</option><option value="right">右侧</option></select></label>
+            <label>收藏名 <input name="alias" maxlength="42" required></label>
+            <button type="submit">加入常用配方</button>
+          </form>
+          <form class="bar" id="read-preset">
+            <label>常用配方 <select name="preset"></select></label>
+            <label>装入 <select name="side"><option value="left">左侧</option><option value="right">右侧</option></select></label>
+            <button type="submit">打开此配方</button>
+            <button type="button" id="remove-preset">移除</button>
+          </form>
+          <div id="preset-description"></div>
+        </details>
+      </section>
+
+      <section class="surface pane" id="variation" data-pane hidden>
+        <div class="heading">
+          <h2>调墨时覆盖波动</h2>
+          <button id="variation-csv" type="button" disabled>下载组合 CSV</button>
+        </div>
+        <p>每层试算实际设定值及其上下幅度，数字用于屏幕比色。纸样开口及支撑判定由原稿决定。</p>
+        <form id="variation-form">
+          <div class="bar">
+            <label>试算配方
+              <select name="side"><option value="left">左侧配方</option><option value="right">右侧配方</option></select>
+            </label>
+            <label>最低纸墨对比 <input name="target" type="number" min="1" max="21" step=".1" value="2" required></label>
+          </div>
+          <div class="bar" id="drift-levels"></div>
+          <div class="bar">
+            <button class="primary">试算覆盖波动</button>
+            <label>筛选
+              <select name="filter">
+                <option value="">全部计算组合</option>
+                <option value="pass">达到目标</option>
+                <option value="fail">未达到目标</option>
+              </select>
+            </label>
+          </div>
+        </form>
+        <div id="variation-summary"></div>
+        <div id="variation-table"></div>
+        <div id="variation-pages" class="bar"></div>
+        <div id="sample-case"></div>
+        <h3>排一页试色条</h3>
+        <form class="bar" id="strip-settings">
+          <label>纸幅 <select name="size"><option value="a4">A4</option><option value="letter">Letter</option></select></label>
+          <label>排版 <select name="columns"><option value="double">双列</option><option value="single">单列</option></select></label>
+          <label>组合 <select name="selection">
+            <option value="balanced">原配方和代表样本</option>
+            <option value="failures">对比不足的样本</option>
+            <option value="nominal">仅原配方</option>
+            <option value="selected">仅刚点选的组合</option>
+          </select></label>
+          <label>最多张数 <input name="count" type="number" min="1" max="18" value="4" required></label>
+          <button id="strip-download" disabled>下载整页 SVG</button>
+        </form>
+        <div id="strip-output"></div>
+      </section>
+
+      <section class="surface pane" id="runs" data-pane hidden>
+        <div class="heading">
+          <h2>本机试刷档案</h2>
+          <button type="button" id="refresh-runs">重读档案</button>
+        </div>
+        <div class="sources">
+          <form id="find-run" class="bar">
+            <label>找稿件或配方 <input type="search" name="text"></label>
+            <label>状态 <select name="state"></select></label>
+          </form>
+          <form id="import-run" class="bar">
+            <label>导入试刷记录 <input name="file" type="file" accept=".json,application/json" required></label>
+            <button>导入</button>
+          </form>
+        </div>
+        <div id="archive"></div>
+        <section id="run-detail" hidden aria-labelledby="current-run">
+          <div class="heading">
+            <h3 id="current-run"></h3>
+            <span id="run-date" class="subtle"></span>
+          </div>
+          <div class="sources">
+            <figure id="run-proof"></figure>
+            <form id="run-review">
+              <label>状态 <select name="outcome"></select></label>
+              <label>试刷记录 <textarea name="comment" rows="3" maxlength="480"></textarea></label>
+              <button class="primary">保存结果</button>
+            </form>
+          </div>
+          <div class="bar">
+            <button type="button" id="reload-mix">再次试色</button>
+            <button type="button" id="run-json">保存可携带记录</button>
+            <button type="button" id="run-print">下载交接纸样</button>
+            <button type="button" id="run-remove">移除记录</button>
+          </div>
+        </section>
+      </section>
+    </div>
+  </main>
+  <template id="recipe">
+    <h3></h3>
+    <form class="recipe">
+      <div class="bar">
+        <label>从示例起步 <select name="preset"></select></label>
+        <button class="use-preset" type="button">载入示例</button>
+      </div>
+      <div class="recipe-fields">
+        <label>方案名 <input name="label" required maxlength="38"></label>
+        <label>纸材 <input name="stock" required maxlength="38"></label>
+        <label>纸色 <input name="paper" type="color"></label>
+      </div>
+      <label>调色说明 <textarea name="notes" rows="2" maxlength="180"></textarea></label>
+      <p class="subtle">先刷最上面一层，后一层依次覆盖同样的开口。</p>
+      <ol class="passes"></ol>
+      <div class="bar">
+        <button type="button" class="add-layer">加一层</button>
+        <button class="primary">更新试刷</button>
+      </div>
+    </form>
+    <figure class="swatch"></figure>
+    <div class="proof-metrics"></div>
+    <div class="pass-report"></div>
+    <div class="bar">
+      <button type="button" class="export-swatch">下载 SVG 试色</button>
+      <button type="button" class="keep-run">存到试刷档案</button>
+    </div>
+  </template>
+</body>
+</html>
+
