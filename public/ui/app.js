@@ -4,6 +4,7 @@ import { buildArtifact } from '../output/artifacts.js';
 import { DraftSession, restoreBoard } from '../workspace/session.js';
 import { placeBoard } from '../workspace/proof-preferences.js';
 import { BoardView, clientCell } from './board-view.js';
+import { MaskDesk } from './mask-desk.js';
 
 const byId = id => document.getElementById(id);
 const svg = byId('board');
@@ -44,6 +45,12 @@ function pressed(group, key, active) {
 function wire(board, initialNotice) {
   const session = new DraftSession(board, storage);
   const painter = new BoardView(svg);
+  const maskDesk = new MaskDesk({
+    svg,
+    root: byId('maskPanel'),
+    storage,
+    showTrial: () => changeView('trial'),
+  });
   document.querySelector('.proof-entry').addEventListener('click', () => {
     try {
       placeBoard(sessionStorage, session.board);
@@ -121,14 +128,19 @@ function wire(board, initialNotice) {
     pressed(byId('views'), 'view', view);
     pressed(byId('brushes'), 'tool', tool);
     const location = cursor ? '行 ' + (cursor.y + 1) + '，列 ' + (cursor.x + 1) + '。' : '';
-    byId('boardHint').textContent = location + (view === 'design' ?
-      '滑动连续绘制。键盘用方向键移格、空格落笔。' : '切换到设计视图可绘制。');
+    const viewHint = view === 'design'
+      ? '滑动连续绘制。键盘用方向键移格、空格落笔。'
+      : view === 'trial'
+        ? '按原纸幅查看当次试刷：用右侧遮片工具在图上涂盖两片或标记必印格。'
+        : '切换到设计视图可绘制。';
+    byId('boardHint').textContent = location + viewHint;
     painter.draw(current, report, view, selected ? report[selected.kind][selected.index] : null, cursor);
     for (const button of byId('issues').querySelectorAll('button')) {
       button.setAttribute('aria-pressed', String(
         selected?.kind === button.dataset.kind && selected.index === Number(button.dataset.index)
       ));
     }
+    maskDesk.sync(current, view);
   }
 
   function clearStroke(commit = false) {

@@ -51,7 +51,7 @@ h1 { font-size: clamp(1.55rem, 3vw, 2.35rem); line-height: 1.15; margin: 0; over
 .sample-label { display: grid; gap: 4px; color: var(--muted); font-size: .76rem; flex-shrink: 0; }
 .sample-label select { color: #243129; max-width: 36vw; }
 .workspace { display: grid; grid-template-columns: minmax(0, 1fr) minmax(270px, 320px); gap: 16px; align-items: start; }
-.workbench, .inspection, .handoff {
+.workbench, .inspection, .handoff, .mask-panel {
   background: var(--field);
   border: 1px solid var(--line);
   border-radius: 12px;
@@ -124,4 +124,47 @@ h2 { font-size: 1rem; margin: 0 0 10px; }
   .site-head { padding-inline: 12px; }
   main { width: calc(100% - 24px); margin-top: 18px; }
   .rail { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* 两块可拆遮片的当次试刷面板 */
+.mask-binding { margin: -2px 0 10px; color: var(--muted); font-size: .78rem; line-height: 1.5; }
+.mask-cards { display: grid; gap: 8px; }
+.mask-card { border: 1px solid var(--line); border-radius: 10px; padding: 10px; background: #fffdf6; }
+.mask-card-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.mask-enable { display: flex; align-items: center; gap: 8px; min-height: 40px; font-size: .9rem; font-weight: 650; cursor: pointer; }
+.mask-enable input { width: 20px; height: 20px; accent-color: var(--green); flex: 0 0 auto; }
+.mask-dot { width: 14px; height: 14px; border-radius: 4px; border: 1px solid #405644; flex: 0 0 auto; }
+.mask-dot-a { background: #2f6fb3; }
+.mask-dot-b { background: #0e8a7d; }
+.mask-state { font-size: .72rem; color: var(--muted); text-align: right; }
+.mask-state[data-enabled="true"] { color: #2f6b4f; font-weight: 650; }
+.mask-state[data-enabled="false"] { color: #8a8f86; }
+.mask-meta { margin: 4px 0 8px; color: var(--muted); font-size: .75rem; line-height: 1.5; }
+.mask-export { width: 100%; min-height: 40px; font-size: .82rem; }
+.mask-tools { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; margin-top: 10px; }
+.mask-tools button { display: flex; justify-content: center; align-items: center; gap: 4px; min-height: 42px; padding: 0 2px; font-size: .78rem; white-space: nowrap; }
+.mask-tools button[aria-pressed="true"] { border-color: #416956; background: #e5eddf; box-shadow: inset 0 0 0 1px #41695622; }
+.swatch.mask-swatch-a { background: #2f6fb3; }
+.swatch.mask-swatch-b { background: #0e8a7d; }
+.swatch.mask-swatch-required { background: #b45309; border-radius: 50%; }
+.mask-hint { margin: 8px 2px 0; color: var(--muted); font-size: .76rem; line-height: 1.5; min-height: 2.3em; }
+.mask-stats { margin: 10px 0 0; }
+.mask-stats div { display: flex; justify-content: space-between; gap: 10px; padding: 7px 0; border-bottom: 1px solid var(--line); }
+.mask-stats dt { color: var(--muted); font-size: .78rem; line-height: 1.4; }
+.mask-stats dd { margin: 0; font-size: .82rem; font-weight: 650; font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
+.mask-gate { margin: 10px 0 0; padding: 10px; border-radius: 9px; border: 1px solid transparent; font-size: .82rem; line-height: 1.5; }
+.mask-gate[data-state="ok"] { background: #e5eddf; border-color: #c4d4c2; color: #2c5240; }
+.mask-gate[data-state="blocked"] { background: #f6e0d6; border-color: #dfa98f; color: #783d27; }
+.mask-gate-text { margin: 0; font-weight: 650; }
+.mask-violations { display: grid; gap: 5px; margin-top: 8px; max-height: 240px; overflow: auto; }
+.mask-violation-item { display: grid; gap: 2px; text-align: left; padding: 8px 10px; min-height: 0; border-color: #d98f7a; background: #fff7f2; }
+.mask-violation-item:hover:not(:disabled) { border-color: #a62930; }
+.mask-violation-pos { font-weight: 700; font-size: .84rem; }
+.mask-violation-blockers { color: #783d27; font-size: .76rem; }
+.mask-actions { display: grid; gap: 6px; margin-top: 10px; }
+.mask-actions button { width: 100%; }
+.mask-panel .notice { margin-top: 8px; }
+@media (max-width: 760px) {
+  .mask-tools button { font-size: .74rem; }
+  .mask-stats dd { white-space: normal; }
 }

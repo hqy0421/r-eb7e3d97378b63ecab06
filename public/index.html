@@ -38,6 +38,7 @@
             <button type="button" data-view="design" aria-pressed="true">设计</button>
             <button type="button" data-view="cut" aria-pressed="false">裁版</button>
             <button type="button" data-view="proof" aria-pressed="false">试刷</button>
+            <button type="button" data-view="trial" aria-pressed="false" title="按原纸幅查看当次遮片试刷">当次试刷</button>
           </div>
           <div class="history" role="group" aria-label="笔史">
             <button id="undo" type="button" disabled>撤销</button>
@@ -55,6 +56,10 @@
                 <rect width=".42" height=".42" fill="#e8bd69"/>
                 <path d="M0 0V.42" stroke="#946622" stroke-width=".10" opacity=".65"/>
               </pattern>
+              <pattern id="maskBlockHatch" width=".5" height=".5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+                <rect width=".5" height=".5" fill="#a62930" fill-opacity=".10"/>
+                <path d="M0 0V.5" stroke="#a62930" stroke-width=".12" opacity=".55"/>
+              </pattern>
             </defs>
             <rect id="sheet" fill="#fff9e9"/>
             <path id="rim" fill="#dbdecb" fill-rule="evenodd"/>
@@ -62,6 +67,22 @@
             <path id="gap" fill="url(#hatch)" fill-rule="evenodd"/>
             <path id="detached" fill="#d78480" fill-rule="evenodd"/>
             <rect id="gridLayer" fill="url(#grid)"/>
+            <g id="maskLayers" visibility="hidden">
+              <path id="maskBlocked" fill="url(#maskBlockHatch)" fill-rule="evenodd"/>
+              <path id="maskOverlapLayer" fill="#7a3fb0" fill-opacity=".30" fill-rule="evenodd"/>
+              <path id="maskA" fill="#2f6fb3" fill-opacity=".20" stroke="#1d5baf" stroke-width=".14"
+                stroke-linejoin="round" fill-rule="evenodd"/>
+              <path id="maskB" fill="#0e8a7d" fill-opacity=".20" stroke="#0a6b61" stroke-width=".14"
+                stroke-linejoin="round" fill-rule="evenodd"/>
+              <path id="maskRequired" fill="none" stroke="#b45309" stroke-width=".16"
+                stroke-dasharray=".34 .22" stroke-linejoin="round"/>
+              <path id="maskViolation" fill="#a62930" fill-opacity=".18" stroke="#a62930"
+                stroke-width=".22" stroke-linejoin="round" fill-rule="evenodd"/>
+              <rect id="maskLocate" width="1" height="1" fill="none" stroke="#a62930"
+                stroke-width=".28" visibility="hidden"/>
+              <rect id="maskCursor" width="1" height="1" fill="none" stroke="#1d5baf"
+                stroke-width=".16" stroke-dasharray=".2 .14" visibility="hidden"/>
+            </g>
             <path id="focusRegion" fill="none" stroke="#a62930" stroke-width=".16"/>
             <rect id="cursorCell" width="1" height="1" fill="none" stroke="#1d5baf" stroke-width=".13" visibility="hidden"/>
           </svg>
@@ -87,6 +108,63 @@
             <div><dt>留桥缺口</dt><dd id="gapArea">—</dd></div>
           </dl>
           <div id="issues" class="issues" aria-label="定位检查问题"></div>
+        </section>
+
+        <section class="mask-panel" id="maskPanel" aria-labelledby="maskTitle">
+          <h2 id="maskTitle">分次试刷 · 两块遮片</h2>
+          <p class="mask-binding" id="maskBinding">按原纸幅查看当次试刷。</p>
+          <div class="mask-cards">
+            <div class="mask-card" data-mask-card="a">
+              <div class="mask-card-head">
+                <label class="mask-enable">
+                  <input type="checkbox" id="maskEnableA" checked>
+                  <span class="mask-dot mask-dot-a" aria-hidden="true"></span>
+                  <span>启用遮片 A</span>
+                </label>
+                <span class="mask-state" id="maskStateA">已启用</span>
+              </div>
+              <p class="mask-meta" id="maskMetaA">轮廓 — 格 · 盖住开口 — 格</p>
+              <button type="button" class="mask-export" id="maskExportA" data-mask-export="a">导出 A 等比例轮廓</button>
+            </div>
+            <div class="mask-card" data-mask-card="b">
+              <div class="mask-card-head">
+                <label class="mask-enable">
+                  <input type="checkbox" id="maskEnableB" checked>
+                  <span class="mask-dot mask-dot-b" aria-hidden="true"></span>
+                  <span>启用遮片 B</span>
+                </label>
+                <span class="mask-state" id="maskStateB">已启用</span>
+              </div>
+              <p class="mask-meta" id="maskMetaB">轮廓 — 格 · 盖住开口 — 格</p>
+              <button type="button" class="mask-export" id="maskExportB" data-mask-export="b">导出 B 等比例轮廓</button>
+            </div>
+          </div>
+          <div id="maskTools" class="mask-tools" role="group" aria-label="遮片涂盖与必印格工具">
+            <button type="button" data-mask-tool="a" aria-pressed="true"><i class="swatch mask-swatch-a"></i>涂 A</button>
+            <button type="button" data-mask-tool="b" aria-pressed="false"><i class="swatch mask-swatch-b"></i>涂 B</button>
+            <button type="button" data-mask-tool="required" aria-pressed="false"><i class="swatch mask-swatch-required"></i>必印格</button>
+            <button type="button" data-mask-tool="erase" aria-pressed="false"><i class="swatch release"></i>擦除</button>
+          </div>
+          <p id="maskHint" class="mask-hint">在「当次遮片试刷」图上拖动涂盖；选「必印格」后点格子可切换必印。</p>
+          <dl class="mask-stats">
+            <div><dt>原稿开口量</dt><dd id="maskStatOpen">—</dd></div>
+            <div><dt>本次盖住开口（重叠只算一次）</dt><dd id="maskStatCovered">—</dd></div>
+            <div><dt>两片重叠盖住的开口</dt><dd id="maskStatOverlap">—</dd></div>
+            <div><dt>本次实际露印开口</dt><dd id="maskStatExposed">—</dd></div>
+            <div><dt>遮片压在纸 / 桥上</dt><dd id="maskStatNonOpen">—</dd></div>
+          </dl>
+          <div id="maskGate" class="mask-gate" data-state="ok" aria-live="polite">
+            <p id="maskGateText" class="mask-gate-text">正在计算遮片组…</p>
+            <div id="maskViolations" class="mask-violations" aria-label="必印格冲突位置"></div>
+          </div>
+          <div class="mask-actions">
+            <button type="button" class="primary" id="issueMasks" disabled>发放这组遮片 SVG</button>
+            <button type="button" id="maskSaveJson">保存遮片组 JSON</button>
+            <button type="button" id="maskImportJson">导入遮片组 JSON</button>
+            <input id="maskFileInput" type="file" accept=".json,application/json" hidden>
+            <button type="button" id="maskReset">恢复默认两片</button>
+          </div>
+          <p id="maskNotice" class="notice" role="status"></p>
         </section>
 
         <section class="handoff" aria-labelledby="handoffTitle">
